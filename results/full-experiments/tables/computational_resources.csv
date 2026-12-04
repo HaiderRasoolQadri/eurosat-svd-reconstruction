@@ -1,0 +1,12 @@
+Metric,Value
+Total images,27000
+Training images per seed,21600
+Testing images per seed,5400
+Input features,12288
+Number of random seeds,5
+Maximum retained rank,120
+Dataset loading time (seconds),712.8910363460001
+Mean PCA fit time (seconds),0.6552235942000607
+PCA fit time SD (seconds),0.03247369247823882
+Maximum allocated GPU memory (GiB),1.9966530799865723
+GPU device,Tesla T4
