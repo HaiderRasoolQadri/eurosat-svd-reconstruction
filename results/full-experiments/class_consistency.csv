@@ -1,0 +1,6 @@
+Seed,Highest_Error_Class,Highest_MSE,Lowest_Error_Class,Lowest_MSE
+42,Industrial,0.009884485,SeaLake,9.726676e-05
+43,Industrial,0.009632797,SeaLake,8.87607e-05
+44,Industrial,0.009632298,SeaLake,0.00010459645
+45,Industrial,0.009828827,SeaLake,9.506593e-05
+46,Industrial,0.00994862,SeaLake,9.303485e-05

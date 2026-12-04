@@ -1,0 +1,11 @@
+Class,Total,Training,Testing,Training (%),Testing (%)
+AnnualCrop,3000,2400,600,80.0,20.0
+Forest,3000,2400,600,80.0,20.0
+HerbaceousVegetation,3000,2400,600,80.0,20.0
+Highway,2500,2000,500,80.0,20.0
+Industrial,2500,2000,500,80.0,20.0
+Pasture,2000,1600,400,80.0,20.0
+PermanentCrop,2500,2000,500,80.0,20.0
+Residential,3000,2400,600,80.0,20.0
+River,2500,2000,500,80.0,20.0
+SeaLake,3000,2400,600,80.0,20.0

@@ -1,0 +1,11 @@
+Class,Test_Index,Original_Dataset_Index,Image_Path
+AnnualCrop,441,713,AnnualCrop/AnnualCrop_1640.jpg
+Forest,4319,4819,Forest/Forest_2636.jpg
+HerbaceousVegetation,3547,8106,HerbaceousVegetation/HerbaceousVegetation_2895.jpg
+Highway,2398,9288,Highway/Highway_1258.jpg
+Industrial,2392,13015,Industrial/Industrial_2362.jpg
+Pasture,4632,15159,Pasture/Pasture_241.jpg
+PermanentCrop,440,17191,PermanentCrop/PermanentCrop_2070.jpg
+Residential,3630,18527,Residential/Residential_1022.jpg
+River,1236,21738,River/River_1212.jpg
+SeaLake,455,25430,SeaLake/SeaLake_2286.jpg
