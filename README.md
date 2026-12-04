@@ -1,63 +1,195 @@
 # Rank-Based Reconstruction Analysis of EuroSAT Satellite Images Using SVD
 
-**Course:** Mathematical and Statistical Foundations for Data Science & Computational Intelligence (Fall 2026)  
-**Track:** Standard — Track 1 (PCA/SVD)  
-**Team:** Haider Rasool Qadri (24I-8023), Muhammad Saad (24I-8035) — MS(DS)
+## Overview
 
-## Research question
+This project investigates the effect of retaining different numbers of principal components on the reconstruction of EuroSAT RGB satellite images using Principal Component Analysis (PCA) computed through Singular Value Decomposition (SVD).
+
+The study analyzes reconstruction error, explained variance and differences in reconstruction behavior across land-use categories.
+
+### Research Question
 
 How does the number of retained SVD components (k) affect reconstruction error on EuroSAT RGB images, and does this effect differ across land-use categories?
 
-## Project status
+## Dataset and Experimental Configuration
 
-**Feasibility baseline completed; full experiments are not yet completed.** This repository includes the original executed Kaggle notebook, its stored baseline results, and an exported reconstruction figure.
+| Parameter | Description |
+|---|---|
+| Dataset | EuroSAT RGB |
+| Total images | 27,000 |
+| Land-use categories | 10 |
+| Image dimensions | 64 × 64 × 3 |
+| Features per image | 12,288 |
+| Training images | 21,600 |
+| Testing images | 5,400 |
+| Data split | Stratified 80/20 |
+| Evaluated ranks | 5, 10, 20, 40, 80, 120 |
+| Reference rank | 20 |
+| Random seeds | 42–46 |
+| Implementation | Python, PyTorch, scikit-learn |
+| Computing environment | Kaggle — NVIDIA Tesla T4 |
 
-## Dataset
+**Dataset sources:**
 
-[EuroSAT RGB](https://github.com/phelber/EuroSAT) satellite imagery, 64×64 RGB pixels, from Sentinel-2. The initial feasibility experiment samples 200 images each from AnnualCrop, Forest, Residential, and River (800 total). The dataset is not included in this repository; see [data setup](data/README.md).
+- [Official EuroSAT Repository](https://github.com/phelber/EuroSAT)
+- [EuroSAT on Kaggle](https://www.kaggle.com/datasets/apollo2506/eurosat-dataset)
 
-## Baseline procedure
+The full-scale investigation extends the initial four-class proposal to all ten land-use categories.
 
-1. Sample 200 images per class with random seed 42.
-2. Normalize to [0, 1] and flatten each image into 12,288 features.
-3. Stratified 80/20 split: 640 train / 160 test.
-4. Fit training-only PCA (`sklearn.decomposition.PCA`, randomized SVD, rank 20, seed 42).
-5. Reconstruct test images and compute MSE, mean relative reconstruction error, and cumulative **training** explained variance.
+## Methodology
 
-## Saved baseline results
+The project applies dataset-level PCA through GPU-accelerated
+randomized SVD. A single PCA representation is fitted on
+training data for each random seed, and nested subsets of
+principal components are evaluated at different ranks.
 
-| Metric | Saved output |
-|---|---:|
-| Rank k | 20 |
-| Training / testing images | 640 / 160 |
-| Reconstruction MSE | 0.003889 |
-| Mean relative error | 0.132051 |
-| Cumulative training explained variance | 84.95% |
-| Recorded runtime | 1.54 seconds |
+```mermaid
+flowchart TD
+    A["EuroSAT RGB Dataset<br/>27,000 Images | 10 Categories"]
+    B["Normalization and Flattening"]
+    C["Stratified 80/20 Split"]
+    D["Training Set<br/>21,600 Images"]
+    E["Testing Set<br/>5,400 Images"]
+    F["GPU-Accelerated Randomized PCA/SVD"]
+    G["Rank Selection<br/>k = 5, 10, 20, 40, 80, 120"]
+    H["Projection and Reconstruction"]
+    I["Reconstruction Error"]
+    J["Explained Variance"]
+    K["Class-Wise Analysis"]
+    L["Five-Seed Robustness Analysis"]
+    M["Results and Interpretation"]
 
-Execution time is for the recorded Kaggle run, not a benchmark of other hardware. These values are results of the 800-image feasibility subset, not the planned 9,000-image experiment.
+    A --> B --> C
+    C --> D
+    C --> E
+    D --> F --> G
+    G --> H
+    E --> H
+    H --> I
+    G --> J
+    I --> K
+    I --> L
+    J --> L
+    K --> L
+    L --> M
 
-![Original and reconstructed images](results/baseline_reconstruction.png)
+    classDef input fill:#e3edf9,stroke:#527ba7,color:#172b4d
+    classDef process fill:#f4f4f4,stroke:#888,color:#222
+    classDef method fill:#fff0d9,stroke:#c28a38,color:#503810
+    classDef result fill:#e3f2e8,stroke:#53966a,color:#20452c
 
-## Repository layout
+    class A,D,E input
+    class B,C,G,H process
+    class F method
+    class I,J,K,L,M result
+```
 
-- `notebooks/eurosat-svd-feasibility-checkpoint.ipynb` — original executed notebook.
-- `results/baseline_results.csv` — saved numerical output transcribed from the notebook's stored result table.
-- `results/baseline_reconstruction.png` — figure extracted from the notebook's saved display output.
-- `data/README.md` — obtain EuroSAT and set up paths.
-- `docs/feasibility-checkpoint-note.md` — short submission note (replace repository URL).
-- `requirements.txt` — Python dependencies.
+**Evaluation Metrics:** Mean Squared Error (MSE), mean
+relative reconstruction error, cumulative explained variance,
+and macro-average reconstruction error.
 
-## How to reproduce
+PCA is fitted on training data only to prevent data leakage.
+The original class distribution is preserved.
 
-**Kaggle (as originally run):** Add `apollo2506/eurosat-dataset` to a Kaggle notebook and run `notebooks/eurosat-svd-feasibility-checkpoint.ipynb` from top to bottom. The notebook uses the Kaggle input/output paths and saved dependency versions include NumPy 2.1.3 and scikit-learn 1.6.1.
+## Experimental Results
 
-**Laptop:** Install Python packages using `pip install -r requirements.txt`, download EuroSAT RGB, set `DATASET_PATH` to the local RGB folder, and replace `/kaggle/working/` in the two output paths with `results/` before running the notebook. These path edits are required for a local run; the original notebook has not been modified.
+Results are aggregated across five random seeds.
 
-## Planned work
+| Rank | Test MSE (Mean ± SD) | Relative Error (%) | Explained Variance (%) |
+|---:|---:|---:|---:|
+| 5 | 0.006669 ± 0.000086 | 16.37 | 72.64 |
+| 10 | 0.005629 ± 0.000077 | 14.57 | 76.94 |
+| 20 | 0.004644 ± 0.000067 | 13.08 | 81.05 |
+| 40 | 0.003745 ± 0.000053 | 11.78 | 84.83 |
+| 80 | 0.002917 ± 0.000041 | 10.41 | 88.34 |
+| 120 | 0.002468 ± 0.000036 | 9.59 | 90.26 |
 
-Increase the balanced sample toward the proposed 9,000 images (2,250 per class), compare ranks `5, 10, 20, 40, 80, 120`, analyze class-wise test reconstruction error and training explained variance, and repeat across fixed seeds if compute permits. The feasibility of the full experimental plan is still to be checked.
+### Reconstruction Error
 
-## Data and code attribution
+![Reconstruction MSE](results/full-experiments/figures/reconstruction_mse_vs_rank.png)
 
-EuroSAT: Helber et al., *EuroSAT: A Novel Dataset and Deep Learning Benchmark for Land Use and Land Cover Classification*, IEEE J-STARS (2019). Dataset terms and attribution: see the official EuroSAT repository.
+### Explained Variance
+
+![Explained Variance](results/full-experiments/figures/explained_variance_vs_rank.png)
+
+### Class-Wise Reconstruction Analysis
+
+![Class-wise MSE](results/full-experiments/figures/classwise_mse_log_scale.png)
+
+### Visual Reconstruction
+
+![Visual Reconstruction](results/full-experiments/visual_reconstruction_all_classes.png)
+
+## Key Findings
+
+- Increasing rank from 5 to 120 reduced mean test reconstruction MSE by approximately 63%.
+- Rank 120 retained 90.26% of training variance while reducing feature dimensionality by 99.02%.
+- Industrial had the highest reconstruction MSE at rank 120 across all five seeds, while SeaLake had the lowest.
+- SeaLake achieved the greatest proportional MSE reduction (85.77%), while Residential achieved the smallest (35.36%).
+- Reconstruction improvements per additional component decreased at higher ranks.
+- The experimental results remained consistent across five random train/test splits.
+
+## Repository Structure
+
+```text
+eurosat-svd-reconstruction/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── data/
+│   └── README.md
+├── notebooks/
+│   ├── eurosat-svd-feasibility-checkpoint.ipynb
+│   └── eurosat-svd-full-experiments.ipynb
+├── results/
+│   ├── baseline_results.csv
+│   ├── baseline_reconstruction.png
+│   └── full-experiments/
+│       ├── figures/
+│       ├── tables/
+│       ├── splits/
+│       └── Experimental results
+└── docs/
+```
+
+## Reproducing the Experiments
+
+Clone the repository:
+
+```bash
+git clone https://github.com/HaiderRasoolQadri/eurosat-svd-reconstruction.git
+cd eurosat-svd-reconstruction
+```
+
+Install the required libraries:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Kaggle Execution
+
+1. Import the full-experiments notebook from the `notebooks/` directory.
+2. Attach the EuroSAT RGB dataset.
+3. Enable a GPU accelerator.
+4. Verify dataset and output paths.
+5. Execute the experimental cells sequentially.
+
+A compatible CUDA-enabled PyTorch environment is required for GPU execution.
+
+The experimental configuration, software versions, numerical results and figures are available in `results/full-experiments/`.
+
+Preprocessed data and PCA parameters are maintained in private Kaggle storage. The original dataset is not included in this repository.
+
+## Limitations
+
+- Randomized SVD provides an approximate decomposition.
+- Pixel-level reconstruction metrics do not directly measure geographic information preservation.
+- Pixel variance correlation analysis was limited to the primary random seed.
+- Random train/test splits do not establish geographic generalization.
+- Feature dimensionality reduction does not represent actual file compression.
+
+## References
+
+- Helber et al. (2019). [EuroSAT: A Novel Dataset and Deep Learning Benchmark for Land Use and Land Cover Classification](https://arxiv.org/abs/1709.00029).
+- [Scikit-learn PCA Documentation](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html).
+- [PyTorch Randomized PCA Documentation](https://docs.pytorch.org/docs/stable/generated/torch.pca_lowrank.html).
