@@ -1,0 +1,32 @@
+{
+    "analysis": "Variance-normalized reconstruction MSE",
+    "motivation": "Instructor feedback on revised proposal",
+    "formula": "Test_MSE / Class_Training_Variance",
+    "variance_definition": "Mean feature-wise population variance",
+    "variance_ddof": 0,
+    "variance_source": "Class-specific training images",
+    "aggregation": "Mean and sample SD across five seeds",
+    "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+    ],
+    "ranks": [
+        5,
+        10,
+        20,
+        40,
+        80,
+        120
+    ],
+    "num_classes": 10,
+    "variance_observations": 50,
+    "normalized_observations": 300,
+    "aggregated_observations": 60,
+    "pca_refitted": false,
+    "validation_status": "All checks passed",
+    "residential_higher_than_industrial_k120": 4,
+    "industrial_higher_than_residential_k120": 1
+}
